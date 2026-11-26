@@ -58,16 +58,23 @@
       border-color: #0f172a;
     }
     textarea { resize: vertical; }
-    input[type="file"] {
-      display: block;
-      width: 100%;
-      padding: 10px;
+    .drop-zone {
       border: 1px dashed #cbd5e1;
       border-radius: 6px;
       background: #f8fafc;
-      font-size: 0.875rem;
-      color: #475569;
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
     }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: #0f172a;
+      background: #f1f5f9;
+    }
+    .drop-zone input[type="file"] { display: none; }
+    .drop-text { margin: 0; font-size: 0.875rem; color: #334155; }
+    .drop-text span { font-weight: 500; color: #0f172a; text-decoration: underline; }
+    .file-list { margin: 8px 0 0; font-size: 0.8125rem; color: #64748b; }
     .btn {
       display: inline-block;
       margin-top: 16px;
@@ -166,7 +173,11 @@
             {% endfor %}
           </div>
           <label for="resumes">Select Resume Files</label>
-          <input type="file" id="resumes" name="resumes" accept=".pdf,.docx" multiple required>
+          <div id="drop-zone" class="drop-zone">
+            <input type="file" id="resumes" name="resumes" accept=".pdf,.docx" multiple required>
+            <p class="drop-text">Drag and drop PDF/DOCX files here, or <span>browse</span></p>
+            <p id="file-list" class="file-list"></p>
+          </div>
           <button type="submit" class="btn">Upload &amp; Match Resumes</button>
         </form>
       {% else %}
@@ -195,5 +206,40 @@
       {% endif %}
     </section>
   </div>
+  <script>
+    (function () {
+      var zone = document.getElementById("drop-zone");
+      var input = document.getElementById("resumes");
+      var list = document.getElementById("file-list");
+      if (!zone || !input) return;
+
+      function showFiles(files) {
+        if (!files || !files.length) { list.textContent = ""; return; }
+        var names = [];
+        for (var i = 0; i < files.length; i++) names.push(files[i].name);
+        list.textContent = files.length + " file(s): " + names.join(", ");
+      }
+
+      zone.addEventListener("click", function () { input.click(); });
+      input.addEventListener("change", function () { showFiles(input.files); });
+      zone.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        zone.classList.add("drag-over");
+      });
+      zone.addEventListener("dragleave", function () {
+        zone.classList.remove("drag-over");
+      });
+      zone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        zone.classList.remove("drag-over");
+        if (e.dataTransfer.files && e.dataTransfer.files.length) {
+          var dt = new DataTransfer();
+          for (var i = 0; i < e.dataTransfer.files.length; i++) dt.items.add(e.dataTransfer.files[i]);
+          input.files = dt.files;
+          showFiles(input.files);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
