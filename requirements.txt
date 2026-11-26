@@ -1,0 +1,6 @@
+flask
+scikit-learn
+spacy
+psycopg2-binary
+pdfplumber
+python-docx
