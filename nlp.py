@@ -1,6 +1,9 @@
 import os
 import pdfplumber
 import docx
+import spacy
+
+nlp = spacy.load("en_core_web_md")
 
 
 def extract_text(file):
@@ -24,3 +27,20 @@ def extract_text(file):
         return "\n".join(paragraphs).strip()
 
     raise ValueError(f"Unsupported file type '{ext or 'unknown'}'. Only .pdf and .docx are supported.")
+
+
+def clean_text(text):
+    if not text or not text.strip():
+        return ""
+    doc = nlp(text.lower())
+    tokens = [
+        token.lemma_.lower().strip()
+        for token in doc
+        if not token.is_stop
+        and not token.is_punct
+        and not token.is_space
+        and not token.is_digit
+        and not token.like_num
+        and token.lemma_.strip()
+    ]
+    return " ".join(tokens)
