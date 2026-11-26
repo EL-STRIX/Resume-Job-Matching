@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Results - {{ job[1] }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #222; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #f4f4f4; }
+  </style>
+</head>
+<body>
+  <h1>{{ job[1] }}</h1>
+  <p><a href="/">Back to Home</a></p>
+
+  {% if matches %}
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Resume Name</th>
+          <th>Match %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in matches %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ row[1] }}</td>
+            <td>{{ "%.2f"|format(row[2]) }}%</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No resumes uploaded yet.</p>
+  {% endif %}
+</body>
+</html>

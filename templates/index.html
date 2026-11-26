@@ -1,1 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Resume-Job Matching System</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #222; }
+    h1, h2 { margin-bottom: 10px; }
+    section { margin-bottom: 28px; padding: 16px; border: 1px solid #ddd; border-radius: 4px; }
+    label { display: block; margin: 8px 0 4px; font-weight: bold; }
+    input[type="text"], textarea { width: 100%; padding: 8px; box-sizing: border-box; }
+    button { margin-top: 12px; padding: 8px 16px; cursor: pointer; }
+    ul { padding-left: 20px; }
+    li { margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <h1>Resume–Job Matching System</h1>
 
+  <section>
+    <h2>Add a Job</h2>
+    <form action="/jobs" method="post">
+      <label for="title">Job Title</label>
+      <input type="text" id="title" name="title" required>
+      <label for="description">Job Description</label>
+      <textarea id="description" name="description" rows="5" required></textarea>
+      <button type="submit">Add Job</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Upload Resumes (PDF or DOCX)</h2>
+    <form action="/resumes" method="post" enctype="multipart/form-data">
+      <label for="resumes">Select Resume Files</label>
+      <input type="file" id="resumes" name="resumes" accept=".pdf,.docx" multiple required>
+      <br>
+      <button type="submit">Upload Resumes</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Jobs</h2>
+    {% if jobs %}
+      <ul>
+        {% for job in jobs %}
+          <li>
+            <strong>{{ job[1] }}</strong> —
+            <a href="/results/{{ job[0] }}">View Results</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No jobs added yet.</p>
+    {% endif %}
+  </section>
+</body>
+</html>
