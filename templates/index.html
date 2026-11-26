@@ -2,71 +2,198 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Resume-Job Matching System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume–Job Matching System</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 16px; color: #222; }
-    h1, h2 { margin-bottom: 10px; }
-    section { margin-bottom: 28px; padding: 16px; border: 1px solid #ddd; border-radius: 4px; }
-    label { display: block; margin: 8px 0 4px; font-weight: bold; }
-    input[type="text"], textarea { width: 100%; padding: 8px; box-sizing: border-box; }
-    button { margin-top: 12px; padding: 8px 16px; cursor: pointer; }
-    ul { padding-left: 20px; }
-    li { margin: 6px 0; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+      margin: 0;
+      padding: 40px 16px;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 24px;
+    }
+    h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 0 0 16px;
+      color: #0f172a;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #334155;
+      margin: 12px 0 6px;
+    }
+    label:first-of-type { margin-top: 0; }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 0.9375rem;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: #0f172a;
+    }
+    textarea { resize: vertical; }
+    input[type="file"] {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 0.875rem;
+      color: #475569;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 9px 16px;
+      border: 1px solid #0f172a;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #ffffff;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn:hover { background: #1e293b; border-color: #1e293b; }
+    .btn-danger {
+      margin-top: 0;
+      padding: 5px 10px;
+      background: #ffffff;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      font-size: 0.8125rem;
+    }
+    .btn-danger:hover { background: #fef2f2; border-color: #fca5a5; }
+    .job-checks {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      padding: 8px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-weight: 400;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .check-item:hover { background: #f8fafc; }
+    .check-item input[type="checkbox"] { margin: 0; accent-color: #0f172a; }
+    .job-list { list-style: none; padding: 0; margin: 0; }
+    .job-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid #f1f5f9;
+    }
+    .job-item:first-child { border-top: none; padding-top: 0; }
+    .job-item:last-child { padding-bottom: 0; }
+    .job-title { font-weight: 500; color: #0f172a; }
+    .job-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .link {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #0f172a;
+      text-decoration: none;
+      padding: 5px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+    .link:hover { background: #f8fafc; }
+    .empty { margin: 0; font-size: 0.9375rem; color: #64748b; }
   </style>
 </head>
 <body>
-  <h1>Resume–Job Matching System</h1>
+  <div class="container">
+    <h1>Resume–Job Matching System</h1>
 
-  <section>
-    <h2>Add a Job</h2>
-    <form action="/jobs" method="post">
-      <label for="title">Job Title</label>
-      <input type="text" id="title" name="title" required>
-      <label for="description">Job Description</label>
-      <textarea id="description" name="description" rows="5" required></textarea>
-      <button type="submit">Add Job</button>
-    </form>
-  </section>
-
-  <section>
-    <h2>Upload Resumes (PDF or DOCX)</h2>
-    {% if jobs %}
-      <form action="/resumes" method="post" enctype="multipart/form-data">
-        <label>Select Job(s)</label>
-        <div style="margin-bottom: 8px;">
-          {% for job in jobs %}
-            <label style="font-weight: normal; margin: 4px 0;">
-              <input type="checkbox" name="job_ids" value="{{ job[0] }}"> {{ job[1] }}
-            </label>
-          {% endfor %}
-        </div>
-        <label for="resumes">Select Resume Files</label>
-        <input type="file" id="resumes" name="resumes" accept=".pdf,.docx" multiple required>
-        <br>
-        <button type="submit">Upload &amp; Match Resumes</button>
+    <section class="card">
+      <h2>Add a Job</h2>
+      <form action="/jobs" method="post">
+        <label for="title">Job Title</label>
+        <input type="text" id="title" name="title" required>
+        <label for="description">Job Description</label>
+        <textarea id="description" name="description" rows="5" required></textarea>
+        <button type="submit" class="btn">Add Job</button>
       </form>
-    {% else %}
-      <p>Add a job first before uploading resumes.</p>
-    {% endif %}
-  </section>
+    </section>
 
-  <section>
-    <h2>Jobs</h2>
-    {% if jobs %}
-      <ul>
-        {% for job in jobs %}
-          <li>
-            <strong>{{ job[1] }}</strong> —
-            <a href="/results/{{ job[0] }}">View Results</a>
-            <form action="/jobs/{{ job[0] }}/delete" method="post" onsubmit="return confirm('Delete this job and its match history?');" style="display:inline; margin-left:8px;">
-              <button type="submit" style="margin-top:0; padding:2px 8px;">Delete</button>
-            </form>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p>No jobs added yet.</p>
-    {% endif %}
-  </section>
+    <section class="card">
+      <h2>Upload Resumes (PDF or DOCX)</h2>
+      {% if jobs %}
+        <form action="/resumes" method="post" enctype="multipart/form-data">
+          <label>Select Job(s)</label>
+          <div class="job-checks">
+            {% for job in jobs %}
+              <label class="check-item">
+                <input type="checkbox" name="job_ids" value="{{ job[0] }}">
+                <span>{{ job[1] }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          <label for="resumes">Select Resume Files</label>
+          <input type="file" id="resumes" name="resumes" accept=".pdf,.docx" multiple required>
+          <button type="submit" class="btn">Upload &amp; Match Resumes</button>
+        </form>
+      {% else %}
+        <p class="empty">Add a job first before uploading resumes.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>Jobs</h2>
+      {% if jobs %}
+        <ul class="job-list">
+          {% for job in jobs %}
+            <li class="job-item">
+              <span class="job-title">{{ job[1] }}</span>
+              <div class="job-actions">
+                <a href="/results/{{ job[0] }}" class="link">View Results</a>
+                <form action="/jobs/{{ job[0] }}/delete" method="post" onsubmit="return confirm('Delete this job and its match history?');" style="margin:0;">
+                  <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">No jobs added yet.</p>
+      {% endif %}
+    </section>
+  </div>
 </body>
 </html>
