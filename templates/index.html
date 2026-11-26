@@ -58,7 +58,7 @@
           <li>
             <strong>{{ job[1] }}</strong> —
             <a href="/results/{{ job[0] }}">View Results</a>
-            <form action="/jobs/{{ job[0] }}/delete" method="post" style="display:inline; margin-left:8px;">
+            <form action="/jobs/{{ job[0] }}/delete" method="post" onsubmit="return confirm('Delete this job and its match history?');" style="display:inline; margin-left:8px;">
               <button type="submit" style="margin-top:0; padding:2px 8px;">Delete</button>
             </form>
           </li>
