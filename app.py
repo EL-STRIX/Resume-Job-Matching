@@ -24,6 +24,12 @@ def create_job():
     return redirect(url_for("index"))
 
 
+@app.route("/jobs/<int:job_id>/delete", methods=["POST"])
+def remove_job(job_id):
+    db.delete_job(job_id)
+    return redirect(url_for("index"))
+
+
 @app.route("/resumes", methods=["POST"])
 def upload_resumes():
     files = [f for f in request.files.getlist("resumes") if f and f.filename]

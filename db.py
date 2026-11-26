@@ -48,6 +48,16 @@ def list_jobs():
         conn.close()
 
 
+def delete_job(job_id):
+    conn = get_conn()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM jobs WHERE id = %s", (job_id,))
+    finally:
+        conn.close()
+
+
 def add_resume(name, raw_text, cleaned_text):
     conn = get_conn()
     try:
