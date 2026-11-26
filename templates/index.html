@@ -30,12 +30,22 @@
 
   <section>
     <h2>Upload Resumes (PDF or DOCX)</h2>
-    <form action="/resumes" method="post" enctype="multipart/form-data">
-      <label for="resumes">Select Resume Files</label>
-      <input type="file" id="resumes" name="resumes" accept=".pdf,.docx" multiple required>
-      <br>
-      <button type="submit">Upload Resumes</button>
-    </form>
+    {% if jobs %}
+      <form action="/resumes" method="post" enctype="multipart/form-data">
+        <label for="job_id">Select Job</label>
+        <select id="job_id" name="job_id" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+          {% for job in jobs %}
+            <option value="{{ job[0] }}">{{ job[1] }}</option>
+          {% endfor %}
+        </select>
+        <label for="resumes">Select Resume Files</label>
+        <input type="file" id="resumes" name="resumes" accept=".pdf,.docx" multiple required>
+        <br>
+        <button type="submit">Upload &amp; Match Resumes</button>
+      </form>
+    {% else %}
+      <p>Add a job first before uploading resumes.</p>
+    {% endif %}
   </section>
 
   <section>

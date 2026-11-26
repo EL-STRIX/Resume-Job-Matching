@@ -32,23 +32,38 @@ def remove_job(job_id):
 
 @app.route("/resumes", methods=["POST"])
 def upload_resumes():
+    job_id = request.form.get("job_id", type=int)
+    if not job_id:
+        return "Please select a job.", 400
+
+    job = db.get_job(job_id)
+    if not job:
+        return "Job not found.", 404
+
     files = [f for f in request.files.getlist("resumes") if f and f.filename]
     if not files:
         return "Please upload at least one PDF or DOCX file.", 400
 
     extracted = []
-    for file in files:
+    for idx, file in enumerate(files):
         try:
             raw_text = nlp.extract_text(file)
         except ValueError as err:
             return str(err), 400
         cleaned_text = nlp.clean_text(raw_text)
-        extracted.append((file.filename, raw_text, cleaned_text))
+        extracted.append((idx, file.filename, cleaned_text))
 
-    for name, raw_text, cleaned_text in extracted:
-        db.add_resume(name, raw_text, cleaned_text)
+    ranked = matcher.rank(job[2], [(idx, cleaned) for idx, _, cleaned in extracted])
+    score_by_idx = dict(ranked)
 
-    return redirect(url_for("index"))
+    matches_to_save = []
+    for idx, name, _ in extracted:
+        db.delete_job_match_by_name(job_id, name)
+        resume_id = db.add_resume(name, "", "")
+        matches_to_save.append((resume_id, score_by_idx.get(idx, 0.0)))
+
+    db.save_matches(job_id, matches_to_save)
+    return redirect(url_for("results", job_id=job_id))
 
 
 @app.route("/results/<int:job_id>")
@@ -57,8 +72,5 @@ def results(job_id):
     if not job:
         return "Job not found.", 404
 
-    resumes = db.list_resumes()
-    ranked = matcher.rank(job[2], [(r[0], r[3]) for r in resumes])
-    db.save_matches(job_id, ranked)
     matches = db.get_ranked_matches(job_id)
     return render_template("results.html", job=job, matches=matches)
