@@ -32,12 +32,14 @@
     <h2>Upload Resumes (PDF or DOCX)</h2>
     {% if jobs %}
       <form action="/resumes" method="post" enctype="multipart/form-data">
-        <label for="job_id">Select Job</label>
-        <select id="job_id" name="job_id" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+        <label>Select Job(s)</label>
+        <div style="margin-bottom: 8px;">
           {% for job in jobs %}
-            <option value="{{ job[0] }}">{{ job[1] }}</option>
+            <label style="font-weight: normal; margin: 4px 0;">
+              <input type="checkbox" name="job_ids" value="{{ job[0] }}"> {{ job[1] }}
+            </label>
           {% endfor %}
-        </select>
+        </div>
         <label for="resumes">Select Resume Files</label>
         <input type="file" id="resumes" name="resumes" accept=".pdf,.docx" multiple required>
         <br>

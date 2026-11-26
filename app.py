@@ -32,13 +32,16 @@ def remove_job(job_id):
 
 @app.route("/resumes", methods=["POST"])
 def upload_resumes():
-    job_id = request.form.get("job_id", type=int)
-    if not job_id:
-        return "Please select a job.", 400
+    job_ids = request.form.getlist("job_ids", type=int)
+    if not job_ids:
+        return "Please select at least one job.", 400
 
-    job = db.get_job(job_id)
-    if not job:
-        return "Job not found.", 404
+    jobs = []
+    for jid in job_ids:
+        job = db.get_job(jid)
+        if not job:
+            return "Job not found.", 404
+        jobs.append(job)
 
     files = [f for f in request.files.getlist("resumes") if f and f.filename]
     if not files:
@@ -53,17 +56,22 @@ def upload_resumes():
         cleaned_text = nlp.clean_text(raw_text)
         extracted.append((idx, file.filename, cleaned_text))
 
-    ranked = matcher.rank(job[2], [(idx, cleaned) for idx, _, cleaned in extracted])
-    score_by_idx = dict(ranked)
+    for job in jobs:
+        jid = job[0]
+        ranked = matcher.rank(job[2], [(idx, cleaned) for idx, _, cleaned in extracted])
+        score_by_idx = dict(ranked)
 
-    matches_to_save = []
-    for idx, name, _ in extracted:
-        db.delete_job_match_by_name(job_id, name)
-        resume_id = db.add_resume(name, "", "")
-        matches_to_save.append((resume_id, score_by_idx.get(idx, 0.0)))
+        matches_to_save = []
+        for idx, name, _ in extracted:
+            db.delete_job_match_by_name(jid, name)
+            resume_id = db.add_resume(name, "", "")
+            matches_to_save.append((resume_id, score_by_idx.get(idx, 0.0)))
 
-    db.save_matches(job_id, matches_to_save)
-    return redirect(url_for("results", job_id=job_id))
+        db.save_matches(jid, matches_to_save)
+
+    if len(job_ids) == 1:
+        return redirect(url_for("results", job_id=job_ids[0]))
+    return redirect(url_for("index"))
 
 
 @app.route("/results/<int:job_id>")
