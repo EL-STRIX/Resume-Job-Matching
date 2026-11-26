@@ -28,6 +28,7 @@
           <th>Rank</th>
           <th>Resume Name</th>
           <th>Match %</th>
+          <th>Action</th>
         </tr>
       </thead>
       <tbody>
@@ -36,6 +37,11 @@
             <td>{{ loop.index }}</td>
             <td>{{ row[1] }}</td>
             <td>{{ "%.2f"|format(row[2]) }}%</td>
+            <td>
+              <form action="/results/{{ job[0] }}/delete/{{ row[0] }}" method="post" style="display:inline;">
+                <button type="submit">Delete</button>
+              </form>
+            </td>
           </tr>
         {% endfor %}
       </tbody>

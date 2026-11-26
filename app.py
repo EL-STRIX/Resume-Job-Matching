@@ -74,3 +74,9 @@ def results(job_id):
 
     matches = db.get_ranked_matches(job_id)
     return render_template("results.html", job=job, matches=matches)
+
+
+@app.route("/results/<int:job_id>/delete/<int:resume_id>", methods=["POST"])
+def remove_match(job_id, resume_id):
+    db.delete_match(job_id, resume_id)
+    return redirect(url_for("results", job_id=job_id))

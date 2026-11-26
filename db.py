@@ -123,6 +123,19 @@ def delete_job_match_by_name(job_id, resume_name):
         conn.close()
 
 
+def delete_match(job_id, resume_id):
+    conn = get_conn()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "DELETE FROM matches WHERE job_id = %s AND resume_id = %s",
+                    (job_id, resume_id),
+                )
+    finally:
+        conn.close()
+
+
 def get_ranked_matches(job_id):
     conn = get_conn()
     try:
