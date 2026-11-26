@@ -16,7 +16,11 @@ def rank(job_text, resumes):
     docs = [cleaned_job] + resume_texts
 
     try:
-        vectorizer = TfidfVectorizer()
+        vectorizer = TfidfVectorizer(
+            ngram_range=(1, 2),
+            token_pattern=r"(?u)[a-zA-Z0-9][a-zA-Z0-9+#.]*",
+            sublinear_tf=True,
+        )
         tfidf_matrix = vectorizer.fit_transform(docs)
         tfidf_scores = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:]).flatten()
     except ValueError:

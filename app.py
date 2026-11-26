@@ -58,7 +58,8 @@ def upload_resumes():
 
     for job in jobs:
         jid = job[0]
-        ranked = matcher.rank(job[2], [(idx, cleaned) for idx, _, cleaned in extracted])
+        job_text = f"{job[1]} {job[2]}"
+        ranked = matcher.rank(job_text, [(idx, cleaned) for idx, _, cleaned in extracted])
         score_by_idx = dict(ranked)
 
         matches_to_save = []

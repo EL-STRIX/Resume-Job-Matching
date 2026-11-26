@@ -23,8 +23,13 @@ def extract_text(file):
 
     if ext == ".docx":
         document = docx.Document(source)
-        paragraphs = [p.text for p in document.paragraphs if p.text]
-        return "\n".join(paragraphs).strip()
+        parts = [p.text for p in document.paragraphs if p.text]
+        for table in document.tables:
+            for row in table.rows:
+                row_text = " ".join(cell.text.strip() for cell in row.cells if cell.text.strip())
+                if row_text:
+                    parts.append(row_text)
+        return "\n".join(parts).strip()
 
     raise ValueError(f"Unsupported file type '{ext or 'unknown'}'. Only .pdf and .docx are supported.")
 
